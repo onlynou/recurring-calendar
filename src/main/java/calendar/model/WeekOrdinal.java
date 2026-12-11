@@ -7,13 +7,9 @@ import java.time.temporal.TemporalAdjusters;
 
 public enum WeekOrdinal {
     FIRST(1, "1-й в месяце"),
-
     SECOND(2, "2-й в месяце"),
-
     THIRD(3, "3-й в месяце"),
-
     FOURTH(4, "4-й в месяце"),
-
     LAST(-1, "последний в месяце") {
         @Override
         public LocalDate resolve(YearMonth month, DayOfWeek day) {

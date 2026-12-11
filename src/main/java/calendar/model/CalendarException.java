@@ -5,13 +5,9 @@ public class CalendarException extends Exception {
 
     public enum Reason {
         INVALID_RULE,
-
         INVALID_LIMIT,
-
         OCCURRENCE_NOT_FOUND,
-
         DATE_OCCUPIED,
-
         DUPLICATE_SERIES
     }
 
