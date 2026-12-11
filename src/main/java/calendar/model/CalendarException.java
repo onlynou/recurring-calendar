@@ -30,6 +30,7 @@ public class CalendarException extends Exception {
         DUPLICATE_SERIES
     }
 
+    /** Причина ошибки. */
     private final Reason reason;
 
     /**

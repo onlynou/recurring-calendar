@@ -15,6 +15,10 @@ public final class EventCalendar {
 
     private final Map<EventId, EventSeries> seriesById = new LinkedHashMap<>();
 
+    /** Создаёт пустой календарь. */
+    public EventCalendar() {
+    }
+
     /**
      * Добавляет серию.
      *

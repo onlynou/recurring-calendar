@@ -57,7 +57,7 @@ public final class EventSeries {
         var lastDate = limit.lastDate();
         if (lastDate.isPresent() && lastDate.get().isBefore(start)) {
             throw new CalendarException(Reason.INVALID_LIMIT,
-                    "Конечная дата " + lastDate.get() + " раньше даты начала " + start);
+                    "Конечная дата " + DateText.of(lastDate.get()) + " раньше даты начала " + DateText.of(start));
         }
     }
 
@@ -215,7 +215,7 @@ public final class EventSeries {
         LocalDate original = locateOriginal(from);
         if (!occurrences(to, to).isEmpty()) {
             throw new CalendarException(Reason.DATE_OCCUPIED,
-                    "На " + to + " уже есть вхождение серии «" + title + "»");
+                    "На " + DateText.of(to) + " уже есть вхождение серии «" + title + "»");
         }
         changes.put(original, new OccurrenceChange.Changed(to, currentCustomTitle(original)));
     }
@@ -249,7 +249,7 @@ public final class EventSeries {
             return currentDate;
         }
         throw new CalendarException(Reason.OCCURRENCE_NOT_FOUND,
-                "В серии «" + title + "» нет вхождения на " + currentDate);
+                "В серии «" + title + "» нет вхождения на " + DateText.of(currentDate));
     }
 
     private LocalDate currentDate(LocalDate original, LocalDate fallback) {
@@ -303,7 +303,7 @@ public final class EventSeries {
         Objects.requireNonNull(from, "from");
         Objects.requireNonNull(to, "to");
         if (from.isAfter(to)) {
-            throw new IllegalArgumentException("Начало интервала " + from + " позже конца " + to);
+            throw new IllegalArgumentException("Начало интервала " + DateText.of(from) + " позже конца " + DateText.of(to));
         }
     }
 
