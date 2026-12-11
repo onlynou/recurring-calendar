@@ -1,7 +1,5 @@
 package calendar.model;
 
-import java.util.Objects;
-
 /**
  * Идентификатор серии событий.
  *
@@ -16,12 +14,10 @@ public record EventId(String value) {
     /**
      * Проверяет, что идентификатор не пуст.
      *
-     * @throws NullPointerException     если {@code value == null}
-     * @throws IllegalArgumentException если строка пуста или состоит из пробелов
+     * @throws IllegalArgumentException если строка {@code null}, пуста или состоит из пробелов
      */
     public EventId {
-        Objects.requireNonNull(value, "value");
-        if (value.isBlank()) {
+        if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("Идентификатор не может быть пустым");
         }
     }

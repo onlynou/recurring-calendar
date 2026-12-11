@@ -106,6 +106,6 @@ public final class SeriesLimit {
         if (maxCount > 0) {
             return "не более " + maxCount + " раз";
         }
-        return until != null ? "до " + DateText.of(until) : "без ограничения";
+        return until != null ? "до " + until : "без ограничения";
     }
 }

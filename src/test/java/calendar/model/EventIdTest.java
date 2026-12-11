@@ -47,6 +47,6 @@ class EventIdTest {
     void rejectsBlankAndNullValues() {
         assertThrows(IllegalArgumentException.class, () -> new EventId(""));
         assertThrows(IllegalArgumentException.class, () -> new EventId("   "));
-        assertThrows(NullPointerException.class, () -> new EventId(null));
+        assertThrows(IllegalArgumentException.class, () -> new EventId(null));
     }
 }
