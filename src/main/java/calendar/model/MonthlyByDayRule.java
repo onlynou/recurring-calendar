@@ -2,14 +2,13 @@ package calendar.model;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Правило «каждое N-е число месяца».
  *
- * <p>Если в месяце нет такого числа (31-е в апреле, 30-е в феврале), этот месяц
- * пропускается — как в iCalendar (RFC 5545). Дата не сдвигается на последний день.
+ * <p>Если в месяце нет такого числа (31-е в апреле, 30-е в феврале),
+ * этот месяц пропускается.
  */
 public final class MonthlyByDayRule implements RecurrenceRule {
 
@@ -18,9 +17,8 @@ public final class MonthlyByDayRule implements RecurrenceRule {
     /**
      * Создаёт правило.
      *
-     * @param dayOfMonth число месяца, от 1 до 31
-     * @throws CalendarException с причиной {@link CalendarException.Reason#INVALID_RULE},
-     *                           если число вне диапазона 1..31
+     * @param dayOfMonth число месяца от 1 до 31
+     * @throws CalendarException если число вне диапазона
      */
     public MonthlyByDayRule(int dayOfMonth) throws CalendarException {
         if (dayOfMonth < 1 || dayOfMonth > 31) {
@@ -41,12 +39,9 @@ public final class MonthlyByDayRule implements RecurrenceRule {
 
     @Override
     public Optional<LocalDate> nextOnOrAfter(LocalDate anchor, LocalDate from) {
-        Objects.requireNonNull(anchor, "anchor");
-        Objects.requireNonNull(from, "from");
-        LocalDate begin = RecurrenceRule.later(anchor, from);
+        LocalDate begin = from.isAfter(anchor) ? from : anchor;
         YearMonth month = YearMonth.from(begin);
-        // 31-е число встречается минимум раз в 2 месяца, 12 — с запасом
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 12; i++) { // подходящий месяц найдётся максимум через 2-3
             if (dayOfMonth <= month.lengthOfMonth()) {
                 LocalDate candidate = month.atDay(dayOfMonth);
                 if (!candidate.isBefore(begin)) {
@@ -59,17 +54,24 @@ public final class MonthlyByDayRule implements RecurrenceRule {
     }
 
     @Override
+    public String describe() {
+        return "ежемесячно, " + dayOfMonth + "-го числа";
+    }
+
+    @Override
     public boolean equals(Object o) {
-        return o instanceof MonthlyByDayRule other && dayOfMonth == other.dayOfMonth;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof MonthlyByDayRule)) {
+            return false;
+        }
+        MonthlyByDayRule other = (MonthlyByDayRule) o;
+        return dayOfMonth == other.dayOfMonth;
     }
 
     @Override
     public int hashCode() {
         return Integer.hashCode(dayOfMonth);
-    }
-
-    @Override
-    public String toString() {
-        return "MonthlyByDayRule[" + dayOfMonth + "]";
     }
 }

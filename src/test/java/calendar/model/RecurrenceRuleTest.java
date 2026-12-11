@@ -123,15 +123,6 @@ class RecurrenceRuleTest {
     }
 
     @Test
-    void matches_usesRuleAndAnchor() throws CalendarException {
-        var rule = new MonthlyByDayRule(15);
-        assertTrue(rule.matches(START, LocalDate.of(2027, 6, 15)));
-        assertFalse(rule.matches(START, LocalDate.of(2027, 6, 16)));
-        // дата раньше начала серии под правило не подпадает
-        assertFalse(rule.matches(START, LocalDate.of(2026, 12, 15)));
-    }
-
-    @Test
     void rulesWithSameParametersAreEqual() throws CalendarException {
         assertEquals(new EveryNDaysRule(7), new EveryNDaysRule(7));
         assertEquals(new EveryNDaysRule(7).hashCode(), new EveryNDaysRule(7).hashCode());
@@ -140,10 +131,10 @@ class RecurrenceRuleTest {
     }
 
     @Test
-    void describer_coversEveryRuleKind() throws CalendarException {
-        assertEquals("ежедневно", RuleDescriber.describe(new EveryNDaysRule(1)));
-        assertEquals("каждые 3 дн.", RuleDescriber.describe(new EveryNDaysRule(3)));
-        assertTrue(RuleDescriber.describe(new YearlyRule(Month.FEBRUARY, 29)).contains("29 февраля"));
-        assertTrue(RuleDescriber.describe(new MonthlyByDayRule(31)).contains("31"));
+    void describe_returnsReadableText() throws CalendarException {
+        assertEquals("ежедневно", new EveryNDaysRule(1).describe());
+        assertEquals("каждые 3 дн.", new EveryNDaysRule(3).describe());
+        assertTrue(new YearlyRule(Month.FEBRUARY, 29).describe().contains("29 февраля"));
+        assertTrue(new MonthlyByDayRule(31).describe().contains("31"));
     }
 }

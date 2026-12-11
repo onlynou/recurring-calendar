@@ -3,10 +3,12 @@ package calendar.model;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.TextStyle;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Правило «N-й день недели месяца», например «второй вторник» или «последняя пятница». */
+/** Правило «N-й день недели месяца», например «второй вторник». */
 public final class MonthlyByWeekdayRule implements RecurrenceRule {
 
     private final WeekOrdinal ordinal;
@@ -17,11 +19,10 @@ public final class MonthlyByWeekdayRule implements RecurrenceRule {
      *
      * @param ordinal порядковый номер дня недели в месяце
      * @param weekday день недели
-     * @throws NullPointerException если любой аргумент {@code null}
      */
     public MonthlyByWeekdayRule(WeekOrdinal ordinal, DayOfWeek weekday) {
-        this.ordinal = Objects.requireNonNull(ordinal, "ordinal");
-        this.weekday = Objects.requireNonNull(weekday, "weekday");
+        this.ordinal = Objects.requireNonNull(ordinal);
+        this.weekday = Objects.requireNonNull(weekday);
     }
 
     /**
@@ -44,33 +45,38 @@ public final class MonthlyByWeekdayRule implements RecurrenceRule {
 
     @Override
     public Optional<LocalDate> nextOnOrAfter(LocalDate anchor, LocalDate from) {
-        Objects.requireNonNull(anchor, "anchor");
-        Objects.requireNonNull(from, "from");
-        LocalDate begin = RecurrenceRule.later(anchor, from);
+        LocalDate begin = from.isAfter(anchor) ? from : anchor;
         YearMonth month = YearMonth.from(begin);
-        for (int i = 0; i < 2; i++) { // если в текущем месяце дата уже прошла — следующий
+        for (int i = 0; i < 2; i++) { // если в этом месяце дата уже прошла - берём следующий
             LocalDate candidate = ordinal.resolve(month, weekday);
             if (!candidate.isBefore(begin)) {
                 return Optional.of(candidate);
             }
             month = month.plusMonths(1);
         }
-        return Optional.empty(); // недостижимо
+        return Optional.empty();
+    }
+
+    @Override
+    public String describe() {
+        String day = weekday.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("ru"));
+        return "ежемесячно: " + day + " (" + ordinal.label() + ")";
     }
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof MonthlyByWeekdayRule other
-                && ordinal == other.ordinal && weekday == other.weekday;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof MonthlyByWeekdayRule)) {
+            return false;
+        }
+        MonthlyByWeekdayRule other = (MonthlyByWeekdayRule) o;
+        return ordinal == other.ordinal && weekday == other.weekday;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(ordinal, weekday);
-    }
-
-    @Override
-    public String toString() {
-        return "MonthlyByWeekdayRule[" + ordinal + ", " + weekday + "]";
     }
 }
