@@ -9,16 +9,9 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
-/** Правило «по указанным дням недели». */
 public final class WeeklyRule implements RecurrenceRule {
     private final Set<DayOfWeek> days;
 
-    /**
-     * Создаёт правило. Переданная коллекция копируется.
-     *
-     * @param days дни недели, не пустая коллекция
-     * @throws CalendarException если коллекция пуста
-     */
     public WeeklyRule(Collection<DayOfWeek> days) throws CalendarException {
         if (days.isEmpty()) {
             throw new CalendarException(CalendarException.Reason.INVALID_RULE,
@@ -27,11 +20,6 @@ public final class WeeklyRule implements RecurrenceRule {
         this.days = EnumSet.copyOf(days);
     }
 
-    /**
-     * Возвращает дни недели.
-     *
-     * @return копия набора
-     */
     public Set<DayOfWeek> days() {
         return EnumSet.copyOf(days);
     }

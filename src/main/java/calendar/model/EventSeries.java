@@ -10,16 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 
-/**
- * Серия повторяющихся событий: заголовок, дата начала, правило повторения и ограничение.
- *
- * <p>Отдельные вхождения можно удалить, перенести или переименовать, остальные при этом
- * не меняются. Изменения хранятся по <em>исходной</em> дате вхождения (той, на которую
- * оно выпало по правилу).
- *
- * <p>{@code equals}/{@code hashCode} не переопределены: серия изменяемая и различается
- * по {@link #id()}, а не по содержимому.
- */
 public final class EventSeries {
     private final EventId id;
     private final String title;
@@ -28,17 +18,6 @@ public final class EventSeries {
     private final SeriesLimit limit;
     private final Map<LocalDate, OccurrenceChange> changes = new TreeMap<>();
 
-    /**
-     * Создаёт серию.
-     *
-     * @param id    идентификатор
-     * @param title непустой заголовок
-     * @param start дата начала серии
-     * @param rule  правило повторения
-     * @param limit ограничение серии
-     * @throws IllegalArgumentException если заголовок пуст
-     * @throws CalendarException        если конечная дата раньше даты начала
-     */
     public EventSeries(EventId id, String title, LocalDate start,
                        RecurrenceRule rule, SeriesLimit limit) throws CalendarException {
         this.id = Objects.requireNonNull(id);
@@ -55,59 +34,26 @@ public final class EventSeries {
         }
     }
 
-    /**
-     * Возвращает идентификатор серии.
-     *
-     * @return идентификатор
-     */
     public EventId id() {
         return id;
     }
 
-    /**
-     * Возвращает заголовок серии.
-     *
-     * @return заголовок
-     */
     public String title() {
         return title;
     }
 
-    /**
-     * Возвращает дату начала серии.
-     *
-     * @return дата начала
-     */
     public LocalDate start() {
         return start;
     }
 
-    /**
-     * Возвращает правило повторения.
-     *
-     * @return правило
-     */
     public RecurrenceRule rule() {
         return rule;
     }
 
-    /**
-     * Возвращает ограничение серии.
-     *
-     * @return ограничение
-     */
     public SeriesLimit limit() {
         return limit;
     }
 
-    /**
-     * Разворачивает серию в список дат на интервале с учётом удалений и переносов.
-     *
-     * @param from начало интервала, включительно
-     * @param to   конец интервала, включительно
-     * @return даты по возрастанию (новый список)
-     * @throws IllegalArgumentException если {@code from} позже {@code to}
-     */
     public List<LocalDate> dates(LocalDate from, LocalDate to) {
         List<LocalDate> result = new ArrayList<>();
         for (Occurrence occurrence : occurrences(from, to)) {
@@ -116,15 +62,6 @@ public final class EventSeries {
         return result;
     }
 
-    /**
-     * Разворачивает серию в список вхождений на интервале с учётом удалений,
-     * переносов и переименований.
-     *
-     * @param from начало интервала, включительно
-     * @param to   конец интервала, включительно
-     * @return вхождения по возрастанию даты (новый список)
-     * @throws IllegalArgumentException если {@code from} позже {@code to}
-     */
     public List<Occurrence> occurrences(LocalDate from, LocalDate to) {
         if (from.isAfter(to)) {
             throw new IllegalArgumentException("Начало интервала " + from + " позже конца " + to);
@@ -151,12 +88,6 @@ public final class EventSeries {
         return result;
     }
 
-    /**
-     * Находит ближайшее вхождение строго после указанной даты.
-     *
-     * @param date дата, после которой ищем
-     * @return дата следующего вхождения или пустой результат, если серия закончилась
-     */
     public Optional<LocalDate> nextAfter(LocalDate date) {
         LocalDate best = null;
 
@@ -176,25 +107,11 @@ public final class EventSeries {
         return Optional.ofNullable(best);
     }
 
-    /**
-     * Удаляет одно вхождение, остальные не затрагиваются.
-     *
-     * @param date текущая дата удаляемого вхождения
-     * @throws CalendarException если на эту дату вхождения нет
-     */
     public void removeOccurrence(LocalDate date) throws CalendarException {
         LocalDate original = findOriginal(date);
         changes.put(original, new OccurrenceChange(true, null, null));
     }
 
-    /**
-     * Переносит одно вхождение на другую дату, остальные не затрагиваются.
-     *
-     * @param from текущая дата вхождения
-     * @param to   новая дата
-     * @throws CalendarException если на дату {@code from} вхождения нет
-     *                           или на дату {@code to} уже есть вхождение этой серии
-     */
     public void moveOccurrence(LocalDate from, LocalDate to) throws CalendarException {
         LocalDate original = findOriginal(from);
         if (!occurrences(to, to).isEmpty()) {
@@ -206,14 +123,6 @@ public final class EventSeries {
         changes.put(original, new OccurrenceChange(false, to, customTitle));
     }
 
-    /**
-     * Переименовывает одно вхождение.
-     *
-     * @param date     текущая дата вхождения
-     * @param newTitle новый непустой заголовок
-     * @throws IllegalArgumentException если заголовок пуст
-     * @throws CalendarException        если на эту дату вхождения нет
-     */
     public void renameOccurrence(LocalDate date, String newTitle) throws CalendarException {
         if (newTitle == null || newTitle.isBlank()) {
             throw new IllegalArgumentException("Заголовок не может быть пустым");

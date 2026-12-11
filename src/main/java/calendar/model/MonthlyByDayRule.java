@@ -4,21 +4,9 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Optional;
 
-/**
- * Правило «каждое N-е число месяца».
- *
- * <p>Если в месяце нет такого числа (31-е в апреле, 30-е в феврале),
- * этот месяц пропускается.
- */
 public final class MonthlyByDayRule implements RecurrenceRule {
     private final int dayOfMonth;
 
-    /**
-     * Создаёт правило.
-     *
-     * @param dayOfMonth число месяца от 1 до 31
-     * @throws CalendarException если число вне диапазона
-     */
     public MonthlyByDayRule(int dayOfMonth) throws CalendarException {
         if (dayOfMonth < 1 || dayOfMonth > 31) {
             throw new CalendarException(CalendarException.Reason.INVALID_RULE,
@@ -27,11 +15,6 @@ public final class MonthlyByDayRule implements RecurrenceRule {
         this.dayOfMonth = dayOfMonth;
     }
 
-    /**
-     * Возвращает число месяца.
-     *
-     * @return число от 1 до 31
-     */
     public int dayOfMonth() {
         return dayOfMonth;
     }

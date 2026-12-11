@@ -10,21 +10,12 @@ import java.util.Map;
 
 import java.util.Optional;
 
-/** Календарь: набор серий событий с общим представлением «повестка на интервал». */
 public final class EventCalendar {
     private final Map<EventId, EventSeries> seriesById = new LinkedHashMap<>();
 
-    /** Создаёт пустой календарь. */
     public EventCalendar() {
     }
 
-    /**
-     * Добавляет серию.
-     *
-     * @param series серия
-     * @throws CalendarException    с причиной {@link Reason#DUPLICATE_SERIES},
-     *                              если серия с таким идентификатором уже есть
-     */
     public void add(EventSeries series) throws CalendarException {
         if (seriesById.putIfAbsent(series.id(), series) != null) {
             throw new CalendarException(Reason.DUPLICATE_SERIES,
@@ -32,42 +23,18 @@ public final class EventCalendar {
         }
     }
 
-    /**
-     * Ищет серию по идентификатору.
-     *
-     * @param id идентификатор
-     * @return серия или пустое значение
-     */
     public Optional<EventSeries> find(EventId id) {
         return Optional.ofNullable(seriesById.get(id));
     }
 
-    /**
-     * Возвращает число серий.
-     *
-     * @return количество серий
-     */
     public int size() {
         return seriesById.size();
     }
 
-    /**
-     * Возвращает все серии в порядке добавления.
-     *
-     * @return копия списка; изменение списка календарь не затрагивает
-     */
     public List<EventSeries> allSeries() {
         return List.copyOf(seriesById.values());
     }
 
-    /**
-     * Строит повестку: все вхождения всех серий на интервале.
-     *
-     * @param from начало интервала, включительно
-     * @param to   конец интервала, включительно
-     * @return вхождения, отсортированные по дате, затем по заголовку
-     * @throws IllegalArgumentException если {@code from} позже {@code to}
-     */
     public List<Occurrence> agenda(LocalDate from, LocalDate to) {
         List<Occurrence> all = new ArrayList<>();
         for (EventSeries series : seriesById.values()) {

@@ -4,16 +4,9 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
-/** Правило «каждые N дней», отсчёт от даты начала серии. */
 public final class EveryNDaysRule implements RecurrenceRule {
     private final int interval;
 
-    /**
-     * Создаёт правило.
-     *
-     * @param interval шаг в днях, не меньше 1
-     * @throws CalendarException если шаг меньше 1
-     */
     public EveryNDaysRule(int interval) throws CalendarException {
         if (interval < 1) {
             throw new CalendarException(CalendarException.Reason.INVALID_RULE,
@@ -22,11 +15,6 @@ public final class EveryNDaysRule implements RecurrenceRule {
         this.interval = interval;
     }
 
-    /**
-     * Возвращает шаг.
-     *
-     * @return шаг в днях
-     */
     public int interval() {
         return interval;
     }

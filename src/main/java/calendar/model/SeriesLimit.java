@@ -5,11 +5,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/**
- * Ограничение серии: без ограничения, не более N повторений или до конечной даты (включительно).
- *
- * <p>Экземпляры создаются фабричными методами; конструктор закрыт.
- */
 public final class SeriesLimit {
     private static final SeriesLimit UNLIMITED = new SeriesLimit(0, null);
 
@@ -21,24 +16,10 @@ public final class SeriesLimit {
         this.until = until;
     }
 
-    /**
-     * Серия без ограничений.
-     *
-     * @return ограничение «нет»
-     */
     public static SeriesLimit unlimited() {
         return UNLIMITED;
     }
 
-    /**
-     * Ограничение числом повторений. Считаются все вхождения, порождённые правилом,
-     * включая позже удалённые или перенесённые (как COUNT в iCalendar).
-     *
-     * @param count число повторений, не меньше 1
-     * @return ограничение
-     * @throws CalendarException с причиной {@link CalendarException.Reason#INVALID_LIMIT},
-     *                           если {@code count < 1}
-     */
     public static SeriesLimit maxCount(int count) throws CalendarException {
         if (count < 1) {
             throw new CalendarException(CalendarException.Reason.INVALID_LIMIT,
@@ -47,31 +28,14 @@ public final class SeriesLimit {
         return new SeriesLimit(count, null);
     }
 
-    /**
-     * Ограничение конечной датой: вхождения позже неё не создаются, сама дата допустима.
-     *
-     * @param lastDate последняя допустимая дата
-     * @return ограничение
-     * @throws NullPointerException если {@code lastDate == null}
-     */
     public static SeriesLimit until(LocalDate lastDate) {
         return new SeriesLimit(0, Objects.requireNonNull(lastDate, "lastDate"));
     }
 
-    /**
-     * Возвращает максимальное число повторений.
-     *
-     * @return число или пустое значение, если не задано
-     */
     public OptionalInt count() {
         return maxCount == 0 ? OptionalInt.empty() : OptionalInt.of(maxCount);
     }
 
-    /**
-     * Возвращает конечную дату.
-     *
-     * @return дата или пустое значение, если не задана
-     */
     public Optional<LocalDate> lastDate() {
         return Optional.ofNullable(until);
     }

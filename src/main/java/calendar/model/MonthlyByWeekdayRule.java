@@ -8,36 +8,19 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Правило «N-й день недели месяца», например «второй вторник». */
 public final class MonthlyByWeekdayRule implements RecurrenceRule {
     private final WeekOrdinal ordinal;
     private final DayOfWeek weekday;
 
-    /**
-     * Создаёт правило.
-     *
-     * @param ordinal порядковый номер дня недели в месяце
-     * @param weekday день недели
-     */
     public MonthlyByWeekdayRule(WeekOrdinal ordinal, DayOfWeek weekday) {
         this.ordinal = Objects.requireNonNull(ordinal);
         this.weekday = Objects.requireNonNull(weekday);
     }
 
-    /**
-     * Возвращает порядковый номер.
-     *
-     * @return номер дня недели в месяце
-     */
     public WeekOrdinal ordinal() {
         return ordinal;
     }
 
-    /**
-     * Возвращает день недели.
-     *
-     * @return день недели
-     */
     public DayOfWeek weekday() {
         return weekday;
     }

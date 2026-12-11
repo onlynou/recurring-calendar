@@ -8,22 +8,10 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Правило «ежегодно в заданный день и месяц».
- *
- * <p>29 февраля допустимо: в невисокосные годы вхождение пропускается.
- */
 public final class YearlyRule implements RecurrenceRule {
     private final Month month;
     private final int day;
 
-    /**
-     * Создаёт правило.
-     *
-     * @param month месяц
-     * @param day   число месяца (для февраля - до 29 включительно)
-     * @throws CalendarException если такого числа в месяце не бывает
-     */
     public YearlyRule(Month month, int day) throws CalendarException {
         Objects.requireNonNull(month);
         if (day < 1 || day > month.maxLength()) {
@@ -34,20 +22,10 @@ public final class YearlyRule implements RecurrenceRule {
         this.day = day;
     }
 
-    /**
-     * Возвращает месяц.
-     *
-     * @return месяц
-     */
     public Month month() {
         return month;
     }
 
-    /**
-     * Возвращает число месяца.
-     *
-     * @return число месяца
-     */
     public int day() {
         return day;
     }

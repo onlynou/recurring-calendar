@@ -23,10 +23,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Консольная демонстрация: наполняет календарь 31 серией и по шагам
- * показывает каждую операцию базового уровня.
- */
 public final class Main {
     private static final DateTimeFormatter FORMAT =
             DateTimeFormatter.ofPattern("dd.MM.yyyy (EE)", Locale.forLanguageTag("ru"));
@@ -38,11 +34,6 @@ public final class Main {
     private Main() {
     }
 
-    /**
-     * Точка входа.
-     *
-     * @param args не используются
-     */
     public static void main(String[] args) {
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
 

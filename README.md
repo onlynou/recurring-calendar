@@ -11,7 +11,6 @@ Java 21, Maven, тесты на JUnit 5. Других библиотек нет,
 ```
 mvn test                 запустить тесты
 mvn compile exec:java    запустить демонстрацию
-mvn javadoc:javadoc      собрать документацию
 ```
 
 ## Классы (пакет calendar.model)
