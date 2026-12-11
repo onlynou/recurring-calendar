@@ -28,7 +28,6 @@ import java.util.Locale;
  * показывает каждую операцию базового уровня.
  */
 public final class Main {
-
     private static final DateTimeFormatter FORMAT =
             DateTimeFormatter.ofPattern("dd.MM.yyyy (EE)", Locale.forLanguageTag("ru"));
 
@@ -45,7 +44,6 @@ public final class Main {
      * @param args не используются
      */
     public static void main(String[] args) {
-        // чтобы русский текст нормально показывался в консоли
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
 
         EventCalendar calendar = new EventCalendar();
@@ -69,8 +67,6 @@ public final class Main {
         showWeekAgenda(calendar);
     }
 
-    // ---------- наполнение календаря ----------
-
     private static void add(EventCalendar calendar, String id, String title, LocalDate start,
                             RecurrenceRule rule, SeriesLimit limit) throws CalendarException {
         calendar.add(new EventSeries(new EventId(id), title, start, rule, limit));
@@ -79,7 +75,6 @@ public final class Main {
     private static void fillCalendar(EventCalendar c) throws CalendarException {
         SeriesLimit none = SeriesLimit.unlimited();
 
-        // каждые N дней
         add(c, "watering", "Полив цветов", LocalDate.of(2027, 1, 2), new EveryNDaysRule(3), none);
         add(c, "exercise", "Зарядка", JAN_1, new EveryNDaysRule(1), none);
         add(c, "bedding", "Смена белья", LocalDate.of(2027, 1, 9), new EveryNDaysRule(14), none);
@@ -91,7 +86,6 @@ public final class Main {
         add(c, "dentist", "Осмотр у стоматолога", LocalDate.of(2027, 2, 1), new EveryNDaysRule(180),
                 SeriesLimit.maxCount(3));
 
-        // по дням недели
         LocalDate monday = LocalDate.of(2027, 1, 4);
         add(c, "standup", "Планёрка", monday,
                 new WeeklyRule(EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)), none);
@@ -106,7 +100,6 @@ public final class Main {
         add(c, "cleaning", "Уборка", JAN_1, new WeeklyRule(EnumSet.of(DayOfWeek.SATURDAY)),
                 SeriesLimit.maxCount(8));
 
-        // каждое N-е число месяца
         add(c, "rent", "Аренда", JAN_1, new MonthlyByDayRule(1), none);
         add(c, "subscription", "Оплата подписки", JAN_1, new MonthlyByDayRule(5), none);
         add(c, "salary", "Зарплата", JAN_1, new MonthlyByDayRule(15), none);
@@ -114,7 +107,6 @@ public final class Main {
         add(c, "advance", "Аванс", JAN_1, new MonthlyByDayRule(30), none);
         add(c, "report", "Месячный отчёт", JAN_1, new MonthlyByDayRule(31), none);
 
-        // N-й день недели месяца
         add(c, "retro", "Ретро команды", JAN_1,
                 new MonthlyByWeekdayRule(WeekOrdinal.SECOND, DayOfWeek.TUESDAY), none);
         add(c, "planning", "Планирование", JAN_1,
@@ -126,7 +118,6 @@ public final class Main {
         add(c, "duty", "Дежурство", JAN_1,
                 new MonthlyByWeekdayRule(WeekOrdinal.FOURTH, DayOfWeek.WEDNESDAY), none);
 
-        // ежегодно
         add(c, "newyear", "Новый год", JAN_1, new YearlyRule(Month.JANUARY, 1), none);
         add(c, "leap", "Праздник високосного дня", JAN_1, new YearlyRule(Month.FEBRUARY, 29), none);
         add(c, "birthday", "День рождения Ани", JAN_1, new YearlyRule(Month.MARCH, 12), none);
@@ -134,8 +125,6 @@ public final class Main {
         add(c, "alumni", "Встреча выпускников", JAN_1, new YearlyRule(Month.JUNE, 15), none);
         add(c, "anniversary", "Годовщина свадьбы", JAN_1, new YearlyRule(Month.SEPTEMBER, 9), none);
     }
-
-    // ---------- шаги демонстрации ----------
 
     private static void title(String text) {
         System.out.println();
@@ -219,7 +208,7 @@ public final class Main {
             System.out.println(" «" + retro.title() + "» после " + FORMAT.format(date) + ": " + next);
         }
 
-        EventSeries sprint = find(calendar, "sprint"); // всего 6 повторений
+        EventSeries sprint = find(calendar, "sprint");
         List<LocalDate> all = sprint.dates(JAN_1, DEC_31);
         LocalDate last = all.get(all.size() - 1);
         String next = sprint.nextAfter(last).map(FORMAT::format).orElse("больше не будет");

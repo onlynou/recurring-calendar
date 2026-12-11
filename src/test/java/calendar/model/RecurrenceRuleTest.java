@@ -14,8 +14,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class RecurrenceRuleTest {
-
-    private static final LocalDate START = LocalDate.of(2027, 1, 4); // понедельник
+    private static final LocalDate START = LocalDate.of(2027, 1, 4);
 
     @Test
     void everyNDays_stepIsCountedFromAnchor() throws CalendarException {
@@ -42,9 +41,7 @@ class RecurrenceRuleTest {
     @Test
     void weekly_skipsToNextSelectedWeekday() throws CalendarException {
         var rule = new WeeklyRule(EnumSet.of(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY));
-        // старт в понедельник — первое вхождение во вторник
         assertEquals(Optional.of(LocalDate.of(2027, 1, 5)), rule.nextOnOrAfter(START, START));
-        // после вторника — пятница той же недели
         assertEquals(Optional.of(LocalDate.of(2027, 1, 8)), rule.nextOnOrAfter(START, LocalDate.of(2027, 1, 6)));
     }
 
@@ -58,8 +55,8 @@ class RecurrenceRuleTest {
     void weekly_daysAreDefensivelyCopied() throws CalendarException {
         var input = EnumSet.of(DayOfWeek.MONDAY);
         var rule = new WeeklyRule(input);
-        input.add(DayOfWeek.SUNDAY);          // меняем исходную коллекцию
-        rule.days().add(DayOfWeek.SATURDAY);  // меняем возвращённую копию
+        input.add(DayOfWeek.SUNDAY);
+        rule.days().add(DayOfWeek.SATURDAY);
         assertEquals(EnumSet.of(DayOfWeek.MONDAY), rule.days());
     }
 
@@ -67,9 +64,7 @@ class RecurrenceRuleTest {
     void monthlyByDay_day31SkipsShortMonths() throws CalendarException {
         var rule = new MonthlyByDayRule(31);
         var jan31 = LocalDate.of(2027, 1, 31);
-        // после 31 января следующий — 31 марта (в феврале 31-го нет)
         assertEquals(Optional.of(LocalDate.of(2027, 3, 31)), rule.nextOnOrAfter(jan31, jan31.plusDays(1)));
-        // после 31 марта — 31 мая (в апреле 31-го нет)
         assertEquals(Optional.of(LocalDate.of(2027, 5, 31)),
                 rule.nextOnOrAfter(jan31, LocalDate.of(2027, 4, 1)));
     }
@@ -86,16 +81,13 @@ class RecurrenceRuleTest {
     void monthlyByWeekday_secondTuesday() {
         var rule = new MonthlyByWeekdayRule(WeekOrdinal.SECOND, DayOfWeek.TUESDAY);
         assertEquals(Optional.of(LocalDate.of(2027, 1, 12)), rule.nextOnOrAfter(START, START));
-        // после 12 января — второй вторник февраля
         assertEquals(Optional.of(LocalDate.of(2027, 2, 9)), rule.nextOnOrAfter(START, LocalDate.of(2027, 1, 13)));
     }
 
     @Test
     void monthlyByWeekday_lastFridayHandlesFourAndFiveFridayMonths() {
         var rule = new MonthlyByWeekdayRule(WeekOrdinal.LAST, DayOfWeek.FRIDAY);
-        // январь 2027: пятницы 1, 8, 15, 22, 29 — пять
         assertEquals(Optional.of(LocalDate.of(2027, 1, 29)), rule.nextOnOrAfter(START, START));
-        // февраль 2027: пятницы 5, 12, 19, 26 — четыре
         assertEquals(Optional.of(LocalDate.of(2027, 2, 26)), rule.nextOnOrAfter(START, LocalDate.of(2027, 2, 1)));
     }
 
@@ -111,7 +103,6 @@ class RecurrenceRuleTest {
     void yearly_feb29SkipsCenturyNonLeapYear() throws CalendarException {
         var rule = new YearlyRule(Month.FEBRUARY, 29);
         var from = LocalDate.of(2097, 1, 1);
-        // 2100 не високосный, поэтому разрыв 2096 -> 2104
         assertEquals(Optional.of(LocalDate.of(2104, 2, 29)), rule.nextOnOrAfter(from, from));
     }
 

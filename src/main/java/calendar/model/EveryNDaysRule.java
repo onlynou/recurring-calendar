@@ -6,7 +6,6 @@ import java.util.Optional;
 
 /** Правило «каждые N дней», отсчёт от даты начала серии. */
 public final class EveryNDaysRule implements RecurrenceRule {
-
     private final int interval;
 
     /**
@@ -36,7 +35,7 @@ public final class EveryNDaysRule implements RecurrenceRule {
     public Optional<LocalDate> nextOnOrAfter(LocalDate anchor, LocalDate from) {
         LocalDate begin = from.isAfter(anchor) ? from : anchor;
         long days = ChronoUnit.DAYS.between(anchor, begin);
-        long steps = (days + interval - 1) / interval; // округляем вверх
+        long steps = (days + interval - 1) / interval;
         return Optional.of(anchor.plusDays(steps * interval));
     }
 

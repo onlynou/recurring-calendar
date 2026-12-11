@@ -14,7 +14,6 @@ import java.util.Optional;
  * <p>29 февраля допустимо: в невисокосные годы вхождение пропускается.
  */
 public final class YearlyRule implements RecurrenceRule {
-
     private final Month month;
     private final int day;
 
@@ -56,7 +55,6 @@ public final class YearlyRule implements RecurrenceRule {
     @Override
     public Optional<LocalDate> nextOnOrAfter(LocalDate anchor, LocalDate from) {
         LocalDate begin = from.isAfter(anchor) ? from : anchor;
-        // между двумя 29 февраля бывает до 8 лет (2096 -> 2104), поэтому смотрим с запасом
         for (int year = begin.getYear(); year <= begin.getYear() + 9; year++) {
             if (day <= month.length(Year.isLeap(year))) {
                 LocalDate candidate = LocalDate.of(year, month, day);
@@ -70,7 +68,6 @@ public final class YearlyRule implements RecurrenceRule {
 
     @Override
     public String describe() {
-        // 2000 - високосный год, поэтому 29 февраля тоже форматируется
         LocalDate sample = LocalDate.of(2000, month, day);
         return "ежегодно, " + sample.format(DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("ru")));
     }

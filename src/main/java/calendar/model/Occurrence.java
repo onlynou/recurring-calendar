@@ -11,7 +11,6 @@ import java.time.LocalDate;
  * @param originalDate дата, на которую вхождение изначально выпадало по правилу
  */
 public record Occurrence(EventId seriesId, String title, LocalDate date, LocalDate originalDate) {
-
     /**
      * Показывает, перенесено ли вхождение с исходной даты.
      *

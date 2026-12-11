@@ -11,7 +11,6 @@ import java.util.Optional;
  * этот месяц пропускается.
  */
 public final class MonthlyByDayRule implements RecurrenceRule {
-
     private final int dayOfMonth;
 
     /**
@@ -41,7 +40,7 @@ public final class MonthlyByDayRule implements RecurrenceRule {
     public Optional<LocalDate> nextOnOrAfter(LocalDate anchor, LocalDate from) {
         LocalDate begin = from.isAfter(anchor) ? from : anchor;
         YearMonth month = YearMonth.from(begin);
-        for (int i = 0; i < 12; i++) { // подходящий месяц найдётся максимум через 2-3
+        for (int i = 0; i < 12; i++) {
             if (dayOfMonth <= month.lengthOfMonth()) {
                 LocalDate candidate = month.atDay(dayOfMonth);
                 if (!candidate.isBefore(begin)) {

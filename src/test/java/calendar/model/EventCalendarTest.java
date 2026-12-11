@@ -10,7 +10,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class EventCalendarTest {
-
     private static EventSeries series(String id, String title, int interval) throws CalendarException {
         return new EventSeries(new EventId(id), title, LocalDate.of(2027, 1, 4),
                 new EveryNDaysRule(interval), SeriesLimit.unlimited());
@@ -32,7 +31,7 @@ class EventCalendarTest {
         calendar.add(series("a", "А", 2));
         var agenda = calendar.agenda(LocalDate.of(2027, 1, 4), LocalDate.of(2027, 1, 5));
         var titles = agenda.stream().map(Occurrence::title).toList();
-        assertEquals(List.of("А", "Б", "Б"), titles); // 04.01: А, Б; 05.01: Б
+        assertEquals(List.of("А", "Б", "Б"), titles);
     }
 
     @Test

@@ -10,7 +10,6 @@ import java.util.Optional;
 
 /** Правило «N-й день недели месяца», например «второй вторник». */
 public final class MonthlyByWeekdayRule implements RecurrenceRule {
-
     private final WeekOrdinal ordinal;
     private final DayOfWeek weekday;
 
@@ -47,7 +46,7 @@ public final class MonthlyByWeekdayRule implements RecurrenceRule {
     public Optional<LocalDate> nextOnOrAfter(LocalDate anchor, LocalDate from) {
         LocalDate begin = from.isAfter(anchor) ? from : anchor;
         YearMonth month = YearMonth.from(begin);
-        for (int i = 0; i < 2; i++) { // если в этом месяце дата уже прошла - берём следующий
+        for (int i = 0; i < 2; i++) {
             LocalDate candidate = ordinal.resolve(month, weekday);
             if (!candidate.isBefore(begin)) {
                 return Optional.of(candidate);

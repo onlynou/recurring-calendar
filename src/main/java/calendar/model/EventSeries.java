@@ -21,13 +21,11 @@ import java.util.TreeMap;
  * по {@link #id()}, а не по содержимому.
  */
 public final class EventSeries {
-
     private final EventId id;
     private final String title;
     private final LocalDate start;
     private final RecurrenceRule rule;
     private final SeriesLimit limit;
-    /** Изменения вхождений: ключ - исходная дата по правилу. */
     private final Map<LocalDate, OccurrenceChange> changes = new TreeMap<>();
 
     /**
@@ -133,13 +131,11 @@ public final class EventSeries {
         }
         List<Occurrence> result = new ArrayList<>();
 
-        // вхождения по правилу, которые никто не трогал
         for (LocalDate date : generate(from, to)) {
             if (!changes.containsKey(date)) {
                 result.add(new Occurrence(id, title, date, date));
             }
         }
-        // изменённые вхождения смотрим по новой дате: перенос мог занести их в интервал
         for (Map.Entry<LocalDate, OccurrenceChange> entry : changes.entrySet()) {
             OccurrenceChange change = entry.getValue();
             if (change.removed()) {
@@ -164,7 +160,6 @@ public final class EventSeries {
     public Optional<LocalDate> nextAfter(LocalDate date) {
         LocalDate best = null;
 
-        // среди перенесённых и переименованных ищем самую раннюю дату после date
         for (OccurrenceChange change : changes.values()) {
             if (!change.removed() && change.date().isAfter(date)) {
                 if (best == null || change.date().isBefore(best)) {
@@ -172,7 +167,6 @@ public final class EventSeries {
                 }
             }
         }
-        // среди нетронутых вхождений по правилу берём первое после date
         Optional<LocalDate> untouched = firstUntouchedAfter(date);
         if (untouched.isPresent()) {
             if (best == null || untouched.get().isBefore(best)) {
@@ -208,7 +202,7 @@ public final class EventSeries {
                     "На " + to + " уже есть вхождение серии «" + title + "»");
         }
         OccurrenceChange old = changes.get(original);
-        String customTitle = old == null ? null : old.title(); // прежнее переименование сохраняем
+        String customTitle = old == null ? null : old.title();
         changes.put(original, new OccurrenceChange(false, to, customTitle));
     }
 
@@ -225,22 +219,16 @@ public final class EventSeries {
             throw new IllegalArgumentException("Заголовок не может быть пустым");
         }
         LocalDate original = findOriginal(date);
-        // если вхождение уже переносили, дата остаётся перенесённой, иначе - исходной
         changes.put(original, new OccurrenceChange(false, date, newTitle));
     }
 
-    // ---------- вспомогательные методы ----------
-
-    /** Находит исходную дату вхождения, которое сейчас стоит на {@code currentDate}. */
     private LocalDate findOriginal(LocalDate currentDate) throws CalendarException {
-        // может быть, на эту дату что-то перенесли
         for (Map.Entry<LocalDate, OccurrenceChange> entry : changes.entrySet()) {
             OccurrenceChange change = entry.getValue();
             if (!change.removed() && change.date().equals(currentDate)) {
                 return entry.getKey();
             }
         }
-        // или это нетронутое вхождение по правилу
         boolean untouched = !changes.containsKey(currentDate);
         if (untouched && !generate(currentDate, currentDate).isEmpty()) {
             return currentDate;
@@ -249,10 +237,6 @@ public final class EventSeries {
                 "В серии «" + title + "» нет вхождения на " + currentDate);
     }
 
-    /**
-     * Все даты, которые порождает правило с учётом ограничения, на интервале [from; to].
-     * Всегда считаем с начала серии, потому что число повторений считается от начала.
-     */
     private List<LocalDate> generate(LocalDate from, LocalDate to) {
         List<LocalDate> result = new ArrayList<>();
         int index = 0;
@@ -271,7 +255,6 @@ public final class EventSeries {
         return result;
     }
 
-    /** Первая дата по правилу строго после {@code date}, к которой не применялись изменения. */
     private Optional<LocalDate> firstUntouchedAfter(LocalDate date) {
         int index = 0;
         Optional<LocalDate> next = rule.nextOnOrAfter(start, start);

@@ -13,7 +13,6 @@ package calendar.model;
  * для них используются {@link NullPointerException} и {@link IllegalArgumentException}.
  */
 public class CalendarException extends Exception {
-
     private static final long serialVersionUID = 1L;
 
     /** Причина ошибки — по ней вызывающий код выбирает способ реакции. */
@@ -30,7 +29,6 @@ public class CalendarException extends Exception {
         DUPLICATE_SERIES
     }
 
-    /** Причина ошибки. */
     private final Reason reason;
 
     /**

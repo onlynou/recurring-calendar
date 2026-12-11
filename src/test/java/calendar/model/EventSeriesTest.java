@@ -14,7 +14,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class EventSeriesTest {
-
     private static final LocalDate START = LocalDate.of(2027, 1, 4);
 
     private static LocalDate d(int month, int day) {
@@ -29,8 +28,6 @@ class EventSeriesTest {
         return new EventSeries(new EventId("retro"), "Ретро", d(1, 1),
                 new MonthlyByWeekdayRule(WeekOrdinal.SECOND, DayOfWeek.TUESDAY), SeriesLimit.unlimited());
     }
-
-    // ---------- развёртка и ограничения ----------
 
     @Test
     void expansion_returnsSortedDatesInsideIntervalInclusive() throws CalendarException {
@@ -64,7 +61,6 @@ class EventSeriesTest {
     @Test
     void limit_byCountIsCountedFromSeriesStartNotFromIntervalStart() throws CalendarException {
         var series = daily(SeriesLimit.maxCount(3));
-        // интервал начинается на втором вхождении — третье последнее, четвёртого нет
         assertEquals(List.of(d(1, 5), d(1, 6)), series.dates(d(1, 5), d(1, 20)));
     }
 
@@ -90,11 +86,8 @@ class EventSeriesTest {
     void limit_countIncludesRemovedOccurrences() throws CalendarException {
         var series = daily(SeriesLimit.maxCount(3));
         series.removeOccurrence(d(1, 5));
-        // удалённое вхождение «съело» одно из трёх повторений, замены не появляется
         assertEquals(List.of(d(1, 4), d(1, 6)), series.dates(d(1, 1), d(1, 31)));
     }
-
-    // ---------- удаление и перенос ----------
 
     @Test
     void remove_deletesOnlyOneOccurrence() throws CalendarException {
@@ -127,7 +120,7 @@ class EventSeriesTest {
     @Test
     void move_canCrossIntervalBoundary() throws CalendarException {
         var series = secondTuesday();
-        series.moveOccurrence(d(2, 9), d(4, 20)); // перенос из февраля в апрель
+        series.moveOccurrence(d(2, 9), d(4, 20));
         assertEquals(List.of(d(1, 12)), series.dates(d(1, 1), d(2, 28)));
         assertTrue(series.dates(d(4, 20), d(4, 20)).contains(d(4, 20)));
     }
@@ -137,7 +130,6 @@ class EventSeriesTest {
         var series = daily(SeriesLimit.unlimited());
         var ex = assertThrows(CalendarException.class, () -> series.moveOccurrence(d(1, 5), d(1, 6)));
         assertEquals(Reason.DATE_OCCUPIED, ex.reason());
-        // состояние не изменилось
         assertEquals(List.of(d(1, 5), d(1, 6)), series.dates(d(1, 5), d(1, 6)));
     }
 
@@ -152,8 +144,8 @@ class EventSeriesTest {
     @Test
     void move_vacatedOriginalDateBecomesFree() throws CalendarException {
         var series = secondTuesday();
-        series.moveOccurrence(d(2, 9), d(2, 10));   // 9 февраля освободилось
-        series.moveOccurrence(d(3, 9), d(2, 9));    // и теперь на него можно перенести другое вхождение
+        series.moveOccurrence(d(2, 9), d(2, 10));
+        series.moveOccurrence(d(3, 9), d(2, 9));
         assertEquals(List.of(d(1, 12), d(2, 9), d(2, 10)), series.dates(d(1, 1), d(3, 31)));
     }
 
@@ -175,8 +167,6 @@ class EventSeriesTest {
         assertEquals(d(2, 9), occ.originalDate());
     }
 
-    // ---------- «когда следующее вхождение после даты» ----------
-
     @Test
     void nextAfter_isStrictlyAfterGivenDate() throws CalendarException {
         var series = secondTuesday();
@@ -190,7 +180,7 @@ class EventSeriesTest {
         series.removeOccurrence(d(2, 9));
         assertEquals(Optional.of(d(3, 9)), series.nextAfter(d(1, 12)));
 
-        series.moveOccurrence(d(3, 9), d(1, 20)); // перенос «назад» — оно ближе остальных
+        series.moveOccurrence(d(3, 9), d(1, 20));
         assertEquals(Optional.of(d(1, 20)), series.nextAfter(d(1, 12)));
     }
 
@@ -205,8 +195,6 @@ class EventSeriesTest {
     void nextAfter_dateBeforeStartReturnsFirstOccurrence() throws CalendarException {
         assertEquals(Optional.of(START), daily(SeriesLimit.unlimited()).nextAfter(START.minusDays(10)));
     }
-
-    // ---------- инкапсуляция и валидация ----------
 
     @Test
     void returnedListsAreIndependentCopies() throws CalendarException {

@@ -10,7 +10,6 @@ package calendar.model;
  * @param value непустая строка-идентификатор
  */
 public record EventId(String value) {
-
     /**
      * Проверяет, что идентификатор не пуст.
      *

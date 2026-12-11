@@ -11,11 +11,10 @@ import java.util.OptionalInt;
  * <p>Экземпляры создаются фабричными методами; конструктор закрыт.
  */
 public final class SeriesLimit {
-
     private static final SeriesLimit UNLIMITED = new SeriesLimit(0, null);
 
-    private final int maxCount; // 0 — не ограничено
-    private final LocalDate until; // null — не ограничено
+    private final int maxCount;
+    private final LocalDate until;
 
     private SeriesLimit(int maxCount, LocalDate until) {
         this.maxCount = maxCount;
@@ -77,13 +76,6 @@ public final class SeriesLimit {
         return Optional.ofNullable(until);
     }
 
-    /**
-     * Проверяет, укладывается ли вхождение в ограничение.
-     *
-     * @param index порядковый номер вхождения, считая с нуля
-     * @param date  дата вхождения
-     * @return {@code true}, если вхождение разрешено
-     */
     boolean allows(int index, LocalDate date) {
         boolean countOk = maxCount == 0 || index < maxCount;
         boolean dateOk = until == null || !date.isAfter(until);

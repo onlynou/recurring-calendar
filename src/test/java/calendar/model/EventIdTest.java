@@ -10,17 +10,15 @@ import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Проверка контракта equals/hashCode для класса-идентификатора. */
 class EventIdTest {
-
     @Test
     void equalsIsReflexiveSymmetricTransitive() {
         var a = new EventId("meet");
         var b = new EventId("meet");
         var c = new EventId("meet");
-        assertEquals(a, a);                              // рефлексивность
-        assertTrue(a.equals(b) && b.equals(a));          // симметричность
-        assertTrue(a.equals(b) && b.equals(c) && a.equals(c)); // транзитивность
+        assertEquals(a, a);
+        assertTrue(a.equals(b) && b.equals(a));
+        assertTrue(a.equals(b) && b.equals(c) && a.equals(c));
     }
 
     @Test

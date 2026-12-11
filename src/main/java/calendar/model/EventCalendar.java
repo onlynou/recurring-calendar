@@ -12,7 +12,6 @@ import java.util.Optional;
 
 /** Календарь: набор серий событий с общим представлением «повестка на интервал». */
 public final class EventCalendar {
-
     private final Map<EventId, EventSeries> seriesById = new LinkedHashMap<>();
 
     /** Создаёт пустой календарь. */

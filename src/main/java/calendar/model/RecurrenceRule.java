@@ -10,7 +10,6 @@ import java.util.Optional;
  * Удаления, переносы и ограничения по числу повторений хранит {@link EventSeries}.
  */
 public interface RecurrenceRule {
-
     /**
      * Ищет ближайшую дату правила, которая не раньше {@code from} и не раньше {@code anchor}.
      *

@@ -11,7 +11,6 @@ import java.util.Set;
 
 /** Правило «по указанным дням недели». */
 public final class WeeklyRule implements RecurrenceRule {
-
     private final Set<DayOfWeek> days;
 
     /**
@@ -53,7 +52,7 @@ public final class WeeklyRule implements RecurrenceRule {
     public String describe() {
         StringBuilder text = new StringBuilder("еженедельно:");
         Locale ru = Locale.forLanguageTag("ru");
-        for (DayOfWeek day : days) { // EnumSet отдаёт дни по порядку пн..вс
+        for (DayOfWeek day : days) {
             text.append(" ").append(day.getDisplayName(TextStyle.SHORT, ru));
         }
         return text.toString();
